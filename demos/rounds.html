@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en" class="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F7F8FC">
+<meta name="color-scheme" content="only light">
+<title>Rounds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident consumer app for placement season. Calm, quick, kind about outcomes.
+   IDEA: rounds as a ring of four arcs; the same four segments track how far each person got.
+   PICTURE: the phone itself, centred on a laptop, running the app.
+   COLOUR and TYPE: airy cool near-white, soft periwinkle, fresh mint only for offers. Onest 400 to 800. Light only.
+   LAYOUT: device frame centred on desktop with one demo line; full screen on a phone. Three tabs, pushed company screen, bottom sheets. */
+:root{color-scheme:light only;
+ --bg:#F7F8FC;--card:#FFFFFF;--ink:#1E2233;--ink2:#4A5064;--ink3:#666C7D;--line:#E6E8F0;--tile:#EEF0F6;--tile2:#DCE0EA;
+ --acc:#4C48F0;--btn:#4C48F0;--acc-press:#3F3BD9;--acc-tint:#EDECFF;--acc-deep:#3A36C8;--acc-bar:#4C48F0;--ok-tint:#E2F4EC;--ok-ink:#2E6B52;--ok:#5FB48F;
+ --shadow:0 1px 2px rgba(18,20,26,.06),0 10px 28px -12px rgba(18,20,26,.18);
+ --ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
+ --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--tabh:64px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.45 Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;overscroll-behavior:none;background:var(--bg)}
+::selection{background:var(--acc-tint);color:var(--acc-deep)}
+html,body,button,input,select,textarea,dialog,option{color-scheme:light only}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background-color:var(--card)}
+button,a,[role=button],.tap{touch-action:manipulation}
+button,[role=button],.tab,.chip,.seg button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid var(--btn);outline-offset:2px;border-radius:10px}
+a{color:inherit}
+
+/* ---------- stage: phone frame on desktop, full screen on phones ---------- */
+.stage{min-height:100dvh}
+.device{position:relative}
+.app{position:relative;height:100dvh;overflow:hidden;background:var(--bg);isolation:isolate}
+.statusbar,.island,.caption{display:none}
+html.framed body{background:#ECECF6}
+html.framed .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:12px 40px;min-height:100vh}
+.under{display:none;font-size:13.5px;color:var(--ink3);text-align:center}
+html.framed .under{display:block}
+.under button{border:0;background:none;padding:0;font:inherit;color:var(--acc-deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html.framed .device{width:414px;height:868px;flex:none;border-radius:60px;background:#0E1116;padding:12px;box-shadow:0 0 0 1.5px #2A2F38 inset,0 40px 80px -30px rgba(14,17,22,.45),0 18px 40px -20px rgba(14,17,22,.3);transform-origin:center;transform:scale(var(--fit,1));margin:calc(434px * (var(--fit,1) - 1)) calc(207px * (var(--fit,1) - 1))}
+html.framed .app{height:100%;border-radius:48px;--sat:62px;--sab:18px}
+html.framed .statusbar{display:flex;position:absolute;top:0;left:0;right:0;height:62px;z-index:45;align-items:center;justify-content:space-between;padding:0 30px 0 38px;font-weight:600;font-size:15px;pointer-events:none}
+html.framed .island{display:block;position:absolute;top:23px;left:50%;width:118px;height:34px;margin-left:-59px;border-radius:17px;background:#05060A;z-index:90;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.sbtn{display:none}
+html.framed .sbtn{display:block;position:absolute;width:4px;background:#1B1E26;box-shadow:inset 1px 0 0 rgba(255,255,255,.08)}
+html.framed .sbtn.l{left:-3px;border-radius:3px 0 0 3px}
+html.framed .sbtn.r{right:-3px;border-radius:0 3px 3px 0}
+html.framed .caption{display:block;width:300px;flex:none}
+@media (max-width:980px){html.framed .caption{display:none}}
+
+/* ---------- reviewer caption ---------- */
+.caption .wm{margin-bottom:28px}
+.caption h2{font-size:22px;line-height:1.2;letter-spacing:-.02em;margin:0 0 14px;font-weight:700}
+.caption small a{color:var(--ink2);text-underline-offset:3px}
+.caption p{margin:0 0 14px;color:var(--ink2);font-size:15.5px}
+.caption .demo{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--acc-deep);background:var(--acc-tint);padding:6px 10px;border-radius:999px;margin-bottom:20px}
+.caption .demo i{width:6px;height:6px;border-radius:50%;background:var(--acc-bar)}
+.caption ol{list-style:none;margin:6px 0 22px;padding:0;counter-reset:s}
+.caption li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:baseline;padding:8px 0;font-size:15px}
+.caption li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink)}
+.caption .go{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;border:0;cursor:pointer;transition:transform 140ms var(--ease-out)}
+.caption .go:active{transform:scale(.97)}
+.caption small{display:block;margin-top:18px;color:var(--ink3);font-size:13px}
+
+.mark{flex:none;display:grid;place-items:center;background:var(--btn);border-radius:28%}
+.tapline{width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit;border-radius:12px}
+.tapline:active{opacity:.75}
+.ph .pt{display:grid;gap:1px}
+.iconbtn.sm{width:34px;height:34px;border-radius:10px;color:var(--ink3)}
+.conf{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.cacts{display:flex;align-items:center;gap:4px}
+.cf{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink3)}
+.cf.ok{color:var(--ok-ink);background:var(--ok-tint);padding:5px 10px;border-radius:999px}
+.cf.mine{color:var(--acc-deep)}
+.ncard.weak{background:#FBFCFE;box-shadow:inset 0 0 0 1.5px var(--line);border:0}
+.ncard.weak .kv dd{color:var(--ink2)}
+.hint{font-size:12.5px;color:var(--ink3);margin:8px 0 0}
+.chk{display:flex;gap:10px;align-items:center;margin:16px 0 4px;font-size:14.5px;font-weight:500;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--btn);flex:none}
+.rlist{display:grid;gap:8px;margin-top:14px}
+.rlist button{height:50px;border:0;border-radius:14px;background:var(--bg);text-align:left;padding:0 16px;font-weight:600;font-size:15px;color:var(--ink2);cursor:pointer;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow 140ms ease,color 140ms ease}
+.rlist button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--btn);color:var(--ink);background:#fff}
+/* ---------- splash ---------- */
+.splash{position:absolute;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;transition:opacity 220ms ease;cursor:pointer}
+.splash.out{opacity:0;pointer-events:none}
+.splash .tile{width:92px;height:92px;border-radius:27px;background:var(--btn);display:grid;place-items:center;box-shadow:0 1px 2px rgba(18,20,26,.08),0 12px 26px -14px rgba(18,20,26,.3);animation:tileIn 380ms var(--ease-out) both}
+.splash .chair{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 420ms 90ms var(--ease-out) forwards}
+.splash .dot{transform-box:fill-box;transform-origin:center;opacity:0;animation:drop 380ms 470ms cubic-bezier(.34,1.4,.64,1) forwards}
+@keyframes tileIn{from{transform:scale(.92)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes drop{0%{opacity:0;transform:translateY(-14px)}40%{opacity:1}100%{opacity:1;transform:translateY(0)}}
+/* ---------- shell ---------- */
+.scr{position:absolute;inset:0 0 calc(var(--tabh) + var(--sab)) 0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.scr.full{bottom:0}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);padding:var(--sat) 16px 0;transition:box-shadow 200ms ease}
+.scr.scrolled .topbar{box-shadow:0 1px 0 var(--line)}
+.tb{height:52px;display:flex;align-items:center;gap:10px}
+.tb .mid{position:absolute;left:64px;right:64px;text-align:center;font-weight:650;font-weight:600;font-size:16px;opacity:0;transform:translateY(4px);transition:opacity 180ms ease,transform 220ms var(--ease-out);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr.scrolled .tb .mid{opacity:1;transform:none}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:transform 120ms var(--ease-out),background-color 120ms ease}
+.iconbtn:active{transform:scale(.92);background:var(--tile)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:0;background:var(--acc-tint);color:var(--acc-deep);font-size:12.5px;font-weight:600;cursor:pointer;transition:transform 120ms var(--ease-out)}
+.pill:active{transform:scale(.96)}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--acc-bar)}
+
+.av{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--tile);color:var(--ink2);letter-spacing:.01em}
+.av.s40{width:40px;height:40px;font-size:14px}.av.s34{width:34px;height:34px;font-size:12.5px}.av.s64{width:64px;height:64px;font-size:22px}
+.av.me{background:var(--btn);color:#fff}
+.lm{flex:none;display:grid;place-items:center;font-weight:800;letter-spacing:-.04em;line-height:1;background:var(--lmb,var(--tile));color:var(--lmf,var(--ink));box-shadow:inset 0 0 0 1px rgba(18,19,17,.05);position:relative;overflow:hidden}
+.lm::after{content:"";position:absolute;right:-30%;bottom:-30%;width:60%;height:60%;border-radius:50%;background:rgba(255,255,255,.28)}
+.lm.s26{width:26px;height:26px;border-radius:8px;font-size:10.5px}.lm.s44{width:44px;height:44px;border-radius:13px;font-size:16px}.lm.s56{width:56px;height:56px;border-radius:16px;font-size:20px}.lm.s36{width:36px;height:36px;border-radius:11px;font-size:13px}
+
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;height:calc(var(--tabh) + var(--sab));padding-bottom:var(--sab);background:rgba(255,255,255,.96);box-shadow:0 -1px 0 var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--ink3);cursor:pointer;position:relative;text-decoration:none}
+.tab svg{transition:transform 160ms var(--ease-out)}
+.tab:active svg{transform:scale(.88)}
+.tab .ico{display:grid;place-items:center;width:54px;height:30px;border-radius:15px;transition:background-color 200ms ease}
+.tab[aria-current=page]{color:var(--btn)}
+.tab[aria-current=page] .ico{background:var(--acc-tint)}
+.tab .dot{position:absolute;top:9px;left:calc(50% + 8px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--btn);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.tabbar.hide{transform:translateY(100%)}
+
+.view{padding:0 16px 20px}
+.view.enter-fade{animation:vfade 180ms var(--ease-out)}
+.view.enter-push{animation:vpush 280ms var(--ease-out)}
+.view.enter-pop{animation:vpop 280ms var(--ease-out)}
+@keyframes vfade{from{opacity:.6}}
+@keyframes vpush{from{transform:translateX(28px)}}
+@keyframes vpop{from{transform:translateX(-28px)}}
+
+h1{font-size:28px;line-height:1.1;letter-spacing:-.03em;font-weight:800;margin:6px 0 4px;text-wrap:balance}
+.lead{color:var(--ink2);margin:0 0 14px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:24px 2px 10px}
+.sec h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0}
+.sec span{font-size:13px;color:var(--ink3)}
+
+/* search */
+.search{position:relative;margin:8px 0 4px}
+.search input{width:100%;height:48px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);padding:0 14px 0 44px;font-size:16px;outline:none;transition:box-shadow 160ms ease}
+.search input:focus{box-shadow:0 0 0 2px var(--acc),var(--shadow)}
+.search svg{position:absolute;left:15px;top:15px;color:var(--ink3)}
+.search input::placeholder{color:var(--ink3)}
+
+/* cards */
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ccard{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:14px;text-decoration:none;transition:transform 140ms var(--ease-out)}
+.ccard:active{transform:scale(.985)}
+.ccard .lm{grid-row:span 2}
+.ccard .n{font-weight:700;font-size:16.5px;letter-spacing:-.01em}
+.ccard .r{font-size:13.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard .side{grid-row:span 2;text-align:right}
+.ccard .cnt{font-weight:700;font-size:16px}
+.ccard .cl{font-size:12px;color:var(--ink3)}
+.ccard .act{grid-column:2/-1;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.ccard .act b{font-weight:600;color:var(--ink)}
+.erow{display:flex;align-items:center;gap:12px;padding:11px 14px;text-decoration:none;transition:background-color 120ms ease}
+.erow:active{background:var(--bg)}
+.erow+.erow{box-shadow:0 -1px 0 var(--line)}
+.erow .n{font-weight:600;flex:1;display:grid}
+.erow .n small{font-weight:400;font-size:12.5px;color:var(--ink3)}
+.rc{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--acc-tint);color:var(--acc-deep);white-space:nowrap}
+.req{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.req::-webkit-scrollbar{display:none}
+.rq{flex:0 0 72%;scroll-snap-align:start;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;text-decoration:none;transition:transform 140ms var(--ease-out)}
+.rq:active{transform:scale(.985)}
+.rq .n{font-weight:700}
+.rq .m{grid-column:1/-1;font-size:13px;color:var(--ink2);margin-top:6px}
+.rq .m b{color:var(--acc-deep)}
+
+/* company header */
+.chead{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
+.chead h1{margin:0}
+.chead .r{font-size:14px;color:var(--ink3);margin-top:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--shadow);font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;transition:transform 120ms var(--ease-out),background-color 160ms ease,color 160ms ease}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 4px}
+.stats div{text-align:center;padding:0 6px}
+.stats div+div{box-shadow:-1px 0 0 var(--line)}
+.stats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stats span{font-size:12px;color:var(--ink3);font-weight:500}
+.note-l{font-size:13px;color:var(--ink2);margin:10px 4px 0;display:flex;gap:8px;align-items:flex-start}
+.note-l svg{flex:none;margin-top:2px;color:var(--ink3)}
+.note-l b{color:var(--ink);font-weight:600}
+
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--tile);border-radius:12px;padding:3px;margin:18px 0 12px}
+.seg .ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:10px;background:var(--card);box-shadow:0 1px 3px rgba(14,17,22,.1);transition:transform 260ms var(--ease-out)}
+.seg button{position:relative;z-index:1;height:36px;border:0;background:none;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;transition:color 160ms ease}
+.seg button[aria-selected=true]{color:var(--ink)}
+.seg button span{color:var(--ink3);font-weight:500}
+.panel.swap{animation:vfade 160ms var(--ease-out)}
+
+/* person card */
+.pcard{padding:14px}
+.ph{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.ph .n{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ph .m{font-size:13px;color:var(--ink3)}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.02em;padding:2px 6px;border-radius:6px;background:var(--tile);color:var(--ink2)}
+.tag.you{background:var(--btn);color:#fff}
+.tag.old{background:#FFF3E0;color:#8A4B00}
+.badge{font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;white-space:nowrap;align-self:start}
+.b-offer{background:var(--ok-tint);color:var(--ok-ink)}
+.b-wlc{background:var(--ok-tint);color:var(--ok-ink)}
+.b-wln{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--tile2)}
+.b-no,.b-pending{background:var(--tile);color:var(--ink2)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 6px}
+.strip i{height:6px;border-radius:3px;background:var(--tile)}
+.strip i.on{background:#3A3F55}
+.strip i.on.last{background:var(--ok)}
+.sl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px;color:var(--ink3);font-weight:500}
+.sl span.on{color:var(--ink);font-weight:700}
+.pf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pf .h{font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center;overflow:hidden}
+.pf .h span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf .h svg{flex:none;color:var(--ink3)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--shadow);font-weight:650;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform 140ms var(--ease-out),background-color 140ms ease}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--btn);color:#fff;box-shadow:0 1px 2px rgba(14,17,22,.12),0 6px 14px -8px rgba(14,17,22,.35)}
+.btn.pri:active{background:var(--acc-press)}
+.btn.dark{background:var(--ink);color:#fff;box-shadow:none}
+.btn.sm{height:36px;padding:0 14px;border-radius:11px;font-size:14px}
+.btn.ghost{background:var(--acc-tint);color:var(--acc-deep);box-shadow:none}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.cta{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr auto;gap:8px;margin:16px -16px 0;padding:22px 16px 12px;background:linear-gradient(to bottom,rgba(244,245,247,0),var(--bg) 22px)}
+.cta .btn{height:50px}
+
+/* notes, q&a */
+.ncard{padding:16px}
+.nh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nh b{font-size:15.5px;font-weight:700}
+.nmeta{font-size:12.5px;color:var(--ink3);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.kv{margin:12px 0 0;display:grid;gap:10px}
+.kv div{display:grid;gap:1px}
+.kv dt{font-size:12px;font-weight:600;color:var(--ink3)}
+.kv dd{margin:0;font-size:14.5px;overflow-wrap:anywhere}
+.qcard{padding:16px}
+.qto{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink3);margin-bottom:8px}
+.q{font-weight:600;font-size:15.5px;line-height:1.4}
+.ans{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);font-size:14.5px}
+.ans .who{font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:3px}
+.wait{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2)}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px}
+.st.ok{background:var(--acc-tint);color:var(--acc-deep)}
+.st.wait{background:var(--tile);color:var(--ink2);margin:0}
+
+/* empty states */
+.empty{text-align:center;padding:28px 20px 24px}
+.empty svg.ill{display:block;margin:4px auto 14px}
+.empty h3{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.empty p{margin:0 auto 16px;color:var(--ink2);font-size:14.5px;max-width:30ch}
+.empty .reqn{margin-top:14px;font-size:13px;color:var(--ink2)}
+.empty .reqn b{color:var(--acc-deep)}
+.empty .acts{display:grid;gap:8px}
+
+/* you */
+.prof{display:flex;align-items:center;gap:14px;padding:16px}
+.prof .n{font-size:19px;font-weight:700}
+.prof .m{font-size:13px;color:var(--ink3)}
+.rows{padding:4px 0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;text-decoration:none;border:0;background:none;width:100%;text-align:left;cursor:pointer;transition:background-color 120ms ease}
+.row:active{background:var(--bg)}
+.row+.row{box-shadow:0 -1px 0 var(--line)}
+.row .t{flex:1;font-weight:600}
+.row .t small{display:block;font-weight:400;font-size:12.5px;color:var(--ink3)}
+.row .ic{width:34px;height:34px;border-radius:10px;background:var(--acc-tint);color:var(--acc-deep);display:grid;place-items:center;flex:none}
+.row .chev{color:var(--ink3)}
+.foot{font-size:12.5px;color:var(--ink3);text-align:center;margin:22px 12px 0}
+
+/* onboarding */
+.onb{position:absolute;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 20px) 20px 0;transition:opacity 260ms ease,transform 320ms var(--ease-out)}
+.onb.out{opacity:0;transform:scale(1.03);pointer-events:none}
+.onb .top{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:440px;margin:0 auto;padding-bottom:16px}
+.onb h1{font-size:clamp(26px,8.4vw,32px);margin:22px 0 10px;letter-spacing:-.035em;overflow-wrap:break-word}
+.onb .lead{font-size:16px;margin-bottom:22px}
+.onb .ex{position:relative}
+.onb .exl{font-size:12px;font-weight:600;color:var(--ink3);margin:0 0 8px 4px;display:flex;justify-content:space-between}
+.onb .ex .pcard{animation:rise 520ms 120ms var(--ease-out) both}
+@keyframes rise{from{transform:translateY(14px) scale(.98)}}
+.onb .bot{position:sticky;bottom:0;display:grid;gap:10px;width:calc(100% + 40px);margin:0 -20px;padding:14px 20px calc(var(--sab) + 16px);background:linear-gradient(to bottom,rgba(244,245,247,0),var(--bg) 16px)}
+@media (max-height:620px){.onb .lead{font-size:14.5px;margin-bottom:14px}.onb h1{margin-top:14px}}
+.onb .fine{font-size:12.5px;color:var(--ink3);text-align:center}
+
+/* sheet */
+.scrim{position:absolute;inset:0;z-index:50;background:rgba(14,17,22,.42);opacity:0;pointer-events:none;transition:opacity 300ms ease}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:51;max-height:92%;display:flex;flex-direction:column;background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(14,17,22,.18);transform:translateY(105%);transition:transform 380ms var(--ease-drawer);will-change:transform}
+.sheet.on{transform:translateY(0)}
+.sheet.drag{transition:none}
+.grab{flex:none;padding:8px 0 2px;touch-action:none;cursor:grab}
+.grab i{display:block;width:36px;height:5px;border-radius:3px;background:var(--tile2);margin:0 auto}
+.shd{flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px 20px;touch-action:none}
+.shd h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0}
+.sbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px calc(var(--sab) + 20px)}
+.f{margin:14px 0}
+.f label,.f .lab{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.f .hint{font-weight:400;color:var(--ink3)}
+.f input,.f select,.f textarea{width:100%;height:50px;border:0;border-radius:14px;background:var(--bg);padding:0 14px;font-size:16px;outline:none;box-shadow:inset 0 0 0 1px transparent;transition:box-shadow 140ms ease,background-color 140ms ease;-webkit-appearance:none;appearance:none}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23687082' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+.f textarea{height:auto;min-height:90px;padding:13px 14px;resize:vertical;line-height:1.45}
+.f input:focus,.f select:focus,.f textarea:focus{box-shadow:inset 0 0 0 2px var(--acc);background:#fff}
+.f input[aria-invalid=true]{box-shadow:inset 0 0 0 2px #C62828}
+.f.ai input,.f.ai textarea{background:var(--acc-tint)}
+.f .src{font-size:12px;color:var(--ink3);margin-top:5px}
+.f .src.ok{color:var(--acc-deep)}
+.f .src.miss{color:#8A4B00}
+.sub{color:var(--ink2);font-size:14.5px;margin:2px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.opt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.opt button{height:44px;border:0;border-radius:12px;background:var(--bg);font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;transition:transform 120ms var(--ease-out),background-color 140ms ease,color 140ms ease}
+.opt button:active{transform:scale(.95)}
+.opt button[aria-pressed=true]{background:var(--ink);color:#fff}
+.mseg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:3px;margin:6px 0 4px}
+.mseg button{height:38px;border:0;border-radius:10px;background:none;font-weight:600;font-size:14px;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background-color 160ms ease,color 160ms ease}
+.mseg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(14,17,22,.1)}
+.msg{font-size:13.5px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--bg);color:var(--ink2)}
+.msg.err{background:#FDECEC;color:#A11A1A}
+.msg.info{background:var(--acc-tint);color:var(--acc-deep)}
+.sfoot{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:18px}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--tabh) + var(--sab) + 12px);z-index:60;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:13px 16px;border-radius:16px;font-size:14.5px;font-weight:500;box-shadow:0 12px 30px -10px rgba(14,17,22,.5);transform:translateY(0);opacity:1;transition:transform 380ms var(--ease-drawer),opacity 220ms ease}
+.toast[hidden]{display:flex;transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+.toast svg{flex:none;color:#B4B2FF}
+.skel{height:76px;border-radius:18px;background:linear-gradient(90deg,var(--tile) 0,#F0F2F5 50%,var(--tile) 100%) 0 0/200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+@media (hover:hover) and (pointer:fine){
+ .ccard:hover,.rq:hover{box-shadow:0 1px 2px rgba(14,17,22,.05),0 10px 26px -8px rgba(14,17,22,.14)}
+ .btn:not(.pri):not(.dark):not([disabled]):hover{background:#F7F8FA}
+ .btn.pri:hover{background:#4541E6}
+ .iconbtn:hover{background:var(--tile)}
+ .row:hover{background:var(--bg)}
+ .chip:not([aria-pressed=true]):hover{color:var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){
+ .view.enter-push,.view.enter-pop{animation:vfade 160ms ease}
+ .onb .ex .pcard{animation:vfade 200ms ease both}
+ .sheet{transition:transform 1ms,opacity 200ms ease}
+ .toast{transition:opacity 200ms ease}.toast[hidden]{transform:none}
+ .seg .ind{transition:none}
+ .onb.out{transform:none}
+}
+</style>
+<meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSJub25lIiBhcmlhLWhpZGRlbj0idHJ1ZSI+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMCA1MCA1MCkiIGQ9Ik01MCA1MCBMNTAgOCIgc3Ryb2tlPSIjMjM0OWVkIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSg0NSA1MCA1MCkiIGQ9Ik01MCA1MCBMNTAgOCIgc3Ryb2tlPSIjMjM0OWVkIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSg5MCA1MCA1MCkiIGQ9Ik01MCA1MCBMNTAgOCIgc3Ryb2tlPSIjMjM0OWVkIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgxMzUgNTAgNTApIiBkPSJNNTAgNTAgTDUwIDgiIHN0cm9rZT0iIzIzNDllZCIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDUwIDUwKSIgZD0iTTUwIDUwIEw1MCA4IiBzdHJva2U9IiMyMzQ5ZWQiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIHRyYW5zZm9ybT0icm90YXRlKDIyNSA1MCA1MCkiIGQ9Ik01MCA1MCBMNTAgOCIgc3Ryb2tlPSIjMjM0OWVkIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgyNzAgNTAgNTApIiBkPSJNNTAgNTAgTDUwIDgiIHN0cm9rZT0iIzIzNDllZCIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoMzE1IDUwIDUwKSIgZD0iTTUwIDUwIEw1MCA4IiBzdHJva2U9IiMyMzQ5ZWQiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="></head>
+<body>
+<div class="stage">
+ <div class="device" id="device">
+  <div class="island" aria-hidden="true"></div><span class="sbtn l" style="top:118px;height:30px" aria-hidden="true"></span><span class="sbtn l" style="top:172px;height:58px" aria-hidden="true"></span><span class="sbtn l" style="top:242px;height:58px" aria-hidden="true"></span><span class="sbtn r" style="top:196px;height:92px" aria-hidden="true"></span>
+  <div class="app" id="app">
+   <div class="statusbar" aria-hidden="true"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><g fill="#0E1116"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/><path d="M28 3.2a9 9 0 0 1 11.3 0l-1.3 1.4a7 7 0 0 0-8.7 0zM30.4 5.9a5.4 5.4 0 0 1 6.5 0l-1.3 1.4a3.4 3.4 0 0 0-3.9 0zM33.65 10.6l-1.6-1.7a2.3 2.3 0 0 1 3.2 0z"/><rect x="44.5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="#0E1116" opacity=".4"/><rect x="46.5" y="2.5" width="15" height="7" rx="1.6"/><rect x="66.5" y="4" width="1.5" height="4" rx=".7" opacity=".4"/></g></svg></div>
+   <div class="splash" id="splash" aria-hidden="true" hidden><span class="tile"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"><path class="chair" pathLength="1" d="M6 4v16.5M6 14h11v6.5" stroke="#11142B"/><circle class="dot" cx="13" cy="7.2" r="2.9" fill="#FFB23F"/></svg></span></div>
+   <div class="scr" id="scr"><div class="topbar" id="topbar"></div><main class="view" id="view"></main></div>
+   <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+   <div class="toast" id="toast" hidden role="status"></div>
+   <div class="scrim" id="scrim"></div>
+   <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="grab" id="grab"><i></i></div>
+    <div class="shd" id="shd"><h2 id="sheetTitle"></h2><button class="iconbtn" type="button" id="sheetX" aria-label="Close"></button></div>
+    <div class="sbody" id="sheetBody"></div>
+   </section>
+  </div>
+ </div>
+ <p class="under" id="under">Demo · try <button type="button" id="tour">opening Groww</button> and asking Kavya</p>
+</div>
+<script>
+{
+/* ---------- sample data (clearly labelled in the UI) ---------- */
+const SAMPLE={
+companies:[
+ {id:"groww",name:"Groww",roles:["APM","SDE"]},{id:"navi",name:"Navi",roles:["Product Analyst","SDE"]},
+ {id:"flipkart",name:"Flipkart",roles:["APM","SDE"]},{id:"meesho",name:"Meesho",roles:["APM","Data Analyst"]},
+ {id:"amex",name:"American Express",roles:["Analyst"]},{id:"hilabs",name:"HiLabs",roles:["Data Scientist","SDE"]},
+ {id:"pocketfm",name:"Pocket FM",roles:["APM","Growth Analyst"]},{id:"ola",name:"Ola",roles:["SDE","Product"]},
+ {id:"indus",name:"Indus Insights",roles:["Analyst"]},{id:"zamp",name:"Zamp",roles:["Product Analyst"]},
+ {id:"risa",name:"RISA Labs",roles:["SDE","Product"]},{id:"enam",name:"ENAM Holdings",roles:["Analyst"]},{id:"eternal",name:"Eternal",roles:["APM","Business Analyst"]},
+ {id:"bluevine",name:"BlueVine",roles:["SDE","Data Scientist"]},{id:"google",name:"Google",roles:["SDE","APM"]},{id:"microsoft",name:"Microsoft",roles:["SDE","PM"]},
+ {id:"amazon",name:"Amazon",roles:["SDE","Business Analyst"]},{id:"goldman",name:"Goldman Sachs",roles:["Analyst","Quant"]},{id:"jpmorgan",name:"JPMorgan",roles:["Quant Research","Analyst"]},
+ {id:"mckinsey",name:"McKinsey",roles:["Business Analyst"]},{id:"bcg",name:"BCG",roles:["Associate"]},{id:"bain",name:"Bain",roles:["Associate Consultant"]},
+ {id:"uber",name:"Uber",roles:["SDE"]},{id:"swiggy",name:"Swiggy",roles:["APM","Business Analyst"]},{id:"zepto",name:"Zepto",roles:["APM","Product Analyst"]},
+ {id:"cred",name:"CRED",roles:["APM","SDE"]},{id:"phonepe",name:"PhonePe",roles:["APM","SDE"]},{id:"razorpay",name:"Razorpay",roles:["APM","SDE"]},{id:"atlassian",name:"Atlassian",roles:["SDE"]}],
+people:[
+ ["groww","Kavya Rao","APM",2025,3,"offer","LinkedIn: kavya-rao-sample"],
+ ["groww","Ishaan Mehta","APM",2025,3,"wl_conv","WhatsApp on request"],
+ ["groww","Rohan Pillai","APM",2025,2,"no",""],
+ ["groww","Tanvi Desai","SDE",2025,1,"no","tanvi.sample@example.com"],
+ ["groww","Neel Banerjee","APM",2024,3,"wl_not",""],
+ ["navi","Aditi Kulkarni","Product Analyst",2025,3,"offer","LinkedIn: aditi-k-sample"],
+ ["navi","Varun Joshi","Product Analyst",2025,1,"no",""],
+ ["flipkart","Sneha Iyer","APM",2025,3,"wl_not","LinkedIn: sneha-iyer-sample"],
+ ["flipkart","Arjun Nair","SDE",2025,3,"offer",""],
+ ["flipkart","Meera Shah","APM",2024,2,"no",""],
+ ["meesho","Kabir Sethi","APM",2025,3,"no",""],
+ ["meesho","Riya Bhatt","Data Analyst",2025,3,"offer","riya.sample@example.com"],
+ ["amex","Dev Malhotra","Analyst",2025,3,"offer","LinkedIn: dev-m-sample"],
+ ["amex","Pooja Reddy","Analyst",2025,3,"wl_conv",""],
+ ["amex","Siddharth Rao","Analyst",2025,1,"no",""],
+ ["hilabs","Ananya Ghosh","Data Scientist",2025,3,"offer",""],
+ ["pocketfm","Harsh Vora","APM",2025,2,"no","LinkedIn: harsh-vora-sample"],
+ ["indus","Nisha Menon","Analyst",2025,3,"wl_not",""],
+ ["indus","Yash Gupta","Analyst",2025,3,"offer",""]
+].map((p,i)=>({id:"sp"+i,companyId:p[0],name:p[1],role:p[2],year:p[3],roundMonth:p[3]+"-12",furthest:p[4],outcome:p[5],handle:p[6],ownerId:"sample",sample:true,createdAt:"2026-01-10T10:00:00Z"})),
+entries:[
+ {companyId:"groww",role:"APM",round:"OA",roundDate:"2025-12",format:"60-minute online test: aptitude, one product case, two short written answers.",topics:"Estimation, prioritisation, basic SQL joins.",caredAbout:"A clear structure mattered more than the exact answer.",resumeTips:"Product work with a number attached (users, retention, time saved).",prep:"Two mock cases with friends; practised SQL on a free practice site.",author:"Kavya Rao"},
+ {companyId:"groww",role:"APM",round:"Assignment",roundDate:"2025-12",format:"Take-home, 24 hours. Pick one feature in a finance app and propose an improvement.",topics:"User problem, solution, success metrics, rollout risks.",caredAbout:"Starting from a real user problem, not a feature idea.",resumeTips:"",prep:"Read recent app-store reviews of the product before writing.",author:"Ishaan Mehta"},
+ {companyId:"groww",role:"APM",round:"Interview 1",roundDate:"2025-12",format:"45 minutes. First part on my assignment, then a fresh product case.",topics:"Trade-offs, metrics, why this user.",caredAbout:"Whether I could defend choices when pushed.",resumeTips:"Be ready to go deep on one project end to end.",prep:"",author:"Kavya Rao"},
+ {companyId:"navi",role:"Product Analyst",round:"OA",roundDate:"2025-12",format:"Online test: SQL, puzzles, a short data-interpretation set.",topics:"Window functions, group by, percentages.",caredAbout:"",resumeTips:"Any analytics internship helps; list the tools.",prep:"SQL practice sets; old aptitude papers.",author:"Aditi Kulkarni"},
+ {companyId:"flipkart",role:"APM",round:"OA",roundDate:"2024-12",format:"Aptitude plus a written product question.",topics:"Guesstimates, a feature critique.",caredAbout:"",resumeTips:"",prep:"Case books.",author:"Meera Shah"},
+ {companyId:"meesho",role:"Data Analyst",round:"OA",roundDate:"2026-01",format:"SQL and Excel-style questions, 75 minutes.",topics:"Joins, cohort tables, pivot logic.",caredAbout:"Accuracy over speed.",resumeTips:"Show a dashboard or analysis you built.",prep:"Practised pivots in Sheets.",author:"Riya Bhatt"},
+ {companyId:"amex",role:"Analyst",round:"OA",roundDate:"2025-12",format:"Aptitude and a short coding section.",topics:"Probability, basic Python.",caredAbout:"",resumeTips:"",prep:"",author:"Pooja Reddy",fromPaste:true},
+ {companyId:"amex",role:"Analyst",round:"Interview 1",roundDate:"2025-12",format:"Resume walk-through, one guesstimate, one small case.",topics:"Guesstimate on card usage; a churn question.",caredAbout:"Structured thinking out loud.",resumeTips:"Every number on the resume will be asked about.",prep:"Guesstimate practice in pairs.",author:"Dev Malhotra"},
+ {companyId:"hilabs",role:"Data Scientist",round:"OA",roundDate:"2025-12",format:"ML theory MCQs plus a Python notebook task.",topics:"Bias-variance, metrics, pandas.",caredAbout:"",resumeTips:"One ML project you can explain fully.",prep:"Revised course notes on classical ML.",author:"Ananya Ghosh"},
+ {companyId:"pocketfm",role:"APM",round:"Assignment",roundDate:"2026-01",format:"Take-home on improving listener retention, 48 hours.",topics:"Retention metrics, onboarding.",caredAbout:"",resumeTips:"",prep:"Used the app for a few days first.",author:"Harsh Vora"},
+ {companyId:"indus",role:"Analyst",round:"Interview 1",roundDate:"2025-12",format:"Case interview with a small Excel exercise.",topics:"Market sizing, a pricing case.",caredAbout:"Comfort with numbers under time pressure.",resumeTips:"",prep:"Case practice; Excel shortcuts.",author:"Yash Gupta"}
+].map((e,i)=>({id:"se"+i,sample:true,ownerId:"sample",createdAt:"2026-01-10T10:00:00Z",fromPaste:false,confirms:[["c1","c2","c3"],["c1"],["c1","c2"],["c1"],[],["c1","c2"],[],["c1"],[],[],["c1"]][i]||[],...e})),
+questions:[
+ {companyId:"groww",toId:"sp0",toName:"Kavya Rao",text:"Did they ask about your assignment in the interview, or only a fresh case?",asker:"Sample asker",createdAt:"2026-11-20T09:00:00Z",answer:"Both. About 15 minutes on my assignment, then a fresh case.",answeredAt:"2026-11-21T09:00:00Z"},
+ {companyId:"groww",toId:"sp1",toName:"Ishaan Mehta",text:"How long after the waitlist did you hear back?",asker:"Sample asker",createdAt:"2026-11-22T09:00:00Z",answer:"About three weeks. I'd stopped expecting it.",answeredAt:"2026-11-23T09:00:00Z"},
+ {companyId:"amex",toId:"sp12",toName:"Dev Malhotra",text:"Was the resume round technical at all?",asker:"Sample asker",createdAt:"2026-11-25T09:00:00Z",answer:"",answeredAt:""},
+ {companyId:"indus",toId:"sp17",toName:"Nisha Menon",text:"Did Excel come up live in the interview?",asker:"Sample asker",createdAt:"2026-11-24T09:00:00Z",answer:"Yes, a small sheet to fill during the case.",answeredAt:"2026-11-24T19:00:00Z"}
+].map((q,i)=>({id:"sq"+i,sample:true,...q})),
+reports:[],
+requests:[["ola",3],["zamp",5],["google",8],["mckinsey",6],["zepto",4],["cred",3],["goldman",2],["eternal",2]].flatMap(([c,n])=>Array.from({length:n},(_,k)=>({id:"sr"+c+k,companyId:c,by:"sample"+k,sample:true,createdAt:"2026-11-20T09:00:00Z"})))
+};
+const COLS=["companies","people","entries","questions","requests","reports"];
+const STAGES=["Applied","OA","Assignment","Interview"];
+const OUT={offer:"Offer",wl_conv:"Waitlisted → offer",wl_not:"Waitlisted → no offer",no:"Not selected",pending:"In process"};
+const ROUNDS=["OA","Assignment","Interview 1","Interview 2","Interview 3","HR","Other"];
+const FIELDS=[["format","Format"],["topics","Topics asked"],["caredAbout","What they cared about"],["resumeTips","Resume tips"],["prep","Prep sources"]];
+
+/* ---------- utilities ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const now=()=>new Date();
+function monthsAgo(ym){if(!ym)return null;const [y,m]=ym.split("-").map(Number);if(!y||!m)return null;const n=now();return (n.getFullYear()-y)*12+(n.getMonth()+1-m)}
+function ageTxt(ym){const a=monthsAgo(ym);if(a==null)return "date not given";if(a<=0)return "this month";if(a<12)return a+" mo old";const y=Math.floor(a/12);return y+(y>1?" yrs":" yr")+" old"}
+function monthName(ym){if(!ym)return "";const [y,m]=ym.split("-").map(Number);return new Date(y,m-1,1).toLocaleString("en-IN",{month:"short",year:"numeric"})}
+function ago(iso){if(!iso)return "";const s=(now()-new Date(iso))/1000;if(s<90)return "just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";const d=Math.round(s/86400);return d<45?d+" d ago":Math.round(d/30)+" mo ago"}
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"c";
+function linkify(h){h=String(h||"");return /^https:\/\/\S+$/.test(h)?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(h.replace(/^https:\/\//,""))}</a>`:esc(h)}
+
+/* ---------- data layer: live (shared db) or demo (this device) ---------- */
+const S={mode:"loading",me:null,db:null,ai:null,data:{companies:[],people:[],entries:[],questions:[],requests:[]},stale:false};
+let deviceId=LS.get("rounds.device",null);if(!deviceId){deviceId="dev-"+Math.random().toString(36).slice(2,10);LS.set("rounds.device",deviceId)}
+function startDemo(){
+ S.mode="demo";S.me=deviceId;
+ const local=LS.get("rounds.local",{});
+ for(const c of COLS){S.data[c]=[...SAMPLE[c],...(local[c]||[])]}
+ const patches=LS.get("rounds.patches",{});
+ for(const c of COLS)for(const r of S.data[c]){if(patches[r.id])Object.assign(r,patches[r.id])}
+ render();
+}
+async function startLive(db,user){
+ S.mode="live";S.db=db;S.me=(await user?.id?.())||deviceId;
+ let got=0;const t=setTimeout(()=>{S.stale=true;render()},10000);
+ for(const c of COLS){
+  db.collection(c).onSnapshot(snap=>{S.data[c]=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache){got++;if(got>=COLS.length){clearTimeout(t);S.stale=false}}render()},
+   e=>{clearTimeout(t);S.stale=true;render()});
+ }
+ render();
+}
+async function add(col,obj){
+ obj={...obj,createdAt:new Date().toISOString()};
+ if(S.mode==="live"){const ref=S.db.collection(col).doc();await ref.set(obj);return {id:ref.id,...obj}}
+ const local=LS.get("rounds.local",{});obj.id="l"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ (local[col]=local[col]||[]).push(obj);LS.set("rounds.local",local);S.data[col].push(obj);render();return obj;
+}
+async function patch(col,id,p){
+ if(S.mode==="live"){await S.db.collection(col).doc(id).update(p);return}
+ const local=LS.get("rounds.local",{});const row=(local[col]||[]).find(r=>r.id===id);
+ if(row){Object.assign(row,p);LS.set("rounds.local",local)}else{const ps=LS.get("rounds.patches",{});ps[id]={...(ps[id]||{}),...p};LS.set("rounds.patches",ps)}
+ Object.assign(S.data[col].find(r=>r.id===id)||{},p);render();
+}
+function resetDemo(){try{localStorage.removeItem("rounds.local");localStorage.removeItem("rounds.patches")}catch{}startDemo();toast("Demo reset to sample data")}
+
+/* ---------- derived ---------- */
+const company=id=>S.data.companies.find(c=>c.id===id);
+const REPORT_LIMIT=3;
+const reportsFor=(kind,id)=>S.data.reports.filter(r=>r.kind===kind&&r.targetId===id);
+const hidden=(kind,id)=>reportsFor(kind,id).length>=REPORT_LIMIT;
+const peopleOf=id=>S.data.people.filter(p=>p.companyId===id&&!hidden("person",p.id));
+const entriesOf=id=>S.data.entries.filter(e=>e.companyId===id&&!hidden("entry",e.id)).sort((a,b)=>(b.roundDate||"").localeCompare(a.roundDate||"")||ROUNDS.indexOf(a.round)-ROUNDS.indexOf(b.round));
+const questionsOf=id=>S.data.questions.filter(q=>q.companyId===id&&!hidden("question",q.id)).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+const requestsOf=id=>S.data.requests.filter(r=>r.companyId===id);
+const myName=()=>LS.get("rounds.name","");
+
+
+
+/* ---------- icons + brand ---------- */
+const I={
+ home:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>',
+ homeF:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ ask:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 2-2.2 2"/><path d="M12 15.6h.01"/></svg>',
+ askF:'<svg width="24" height="24" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z" fill="currentColor" stroke="currentColor" stroke-width="1.8"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 2-2.2 2M12 15.6h.01" fill="none" stroke="#C6EE3A" stroke-width="1.8"/></svg>',
+ you:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>',
+ youF:'<svg width="24" height="24" viewBox="0 0 24 24" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8" fill="currentColor" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+ search:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><path d="m12.2 12.2 3.6 3.6"/></svg>',
+ back:'<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5 7 11l6.5 6.5"/></svg>',
+ x:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg>',
+ chev:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>',
+ link:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 8a2.5 2.5 0 0 0 3.6.1l2-2a2.5 2.5 0 0 0-3.6-3.6l-.6.6M8 6a2.5 2.5 0 0 0-3.6-.1l-2 2A2.5 2.5 0 0 0 6 11.5l.6-.6"/></svg>',
+ info:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.3v3.6M8 5h.01"/></svg>',
+ check:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 9.5 3.2 3L14 5.5"/></svg>',
+ clock:'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="5.6"/><path d="M7 4.2V7l1.8 1.3"/></svg>',
+ pen:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h3.2L15 6.2a2.2 2.2 0 0 0-3.2-3.2L3 11.8z"/><path d="m10.6 4.2 3.2 3.2"/></svg>',
+ paste:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3" width="11" height="13" rx="2"/><path d="M6.5 3V2h5v1M6.5 8h5M6.5 11h3.5"/></svg>',
+ plus:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 3.5v11M3.5 9h11"/></svg>',
+ reset:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9a5.5 5.5 0 1 0 1.7-4"/><path d="M3.5 3v3h3"/></svg>',
+ flag:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14V2.5M3.5 3h8l-1.6 3 1.6 3h-8"/></svg>',
+ arrow:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>'
+};
+function mark(size=28){return `<span class="mark" style="width:${size}px;height:${size}px" aria-hidden="true"><svg width="${Math.round(size*.64)}" height="${Math.round(size*.64)}" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"><path d="M6 4v16.5M6 14h11v6.5" stroke="#11142B"/><circle cx="13" cy="7.2" r="2.9" fill="#FFB23F"/></svg></span>`}
+const wordmark=(s=28,fs=21)=>`<span class="wm" style="display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:${fs}px;letter-spacing:-.045em;line-height:1">${mark(s)}rounds</span>`;
+const LMT=[["#EDECFF","#3A36C8"],["#E2F4EC","#2E6B52"],["#E1F0FA","#235A7A"],["#FCEBE2","#8A4B2A"],["#FBF3D9","#6E5A12"],["#FBE7EE","#8C3456"]];
+function lm(name,cls){let h=0;for(const ch of String(name||""))h=(h*31+ch.charCodeAt(0))>>>0;const [b,f]=LMT[h%LMT.length];return `<span class="lm ${cls}" style="--lmb:${b};--lmf:${f}" aria-hidden="true">${esc(initials(name))}</span>`}
+const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const ill=(w=120)=>`<svg class="ill" width="${w}" height="${Math.round(w*.75)}" viewBox="0 0 120 90" fill="none" aria-hidden="true"><rect x="28" y="6" width="64" height="78" rx="22" fill="#EEF0F8"/><g stroke-linecap="round" stroke-linejoin="round" stroke-width="6"><path d="M46 24v44M46 52h28v16" stroke="#C5CAE0"/></g><circle cx="66" cy="34" r="7.5" stroke="#4C48F0" stroke-width="2.6" stroke-dasharray="4 4"/></svg>`;
+
+/* ---------- small helpers ---------- */
+let toastT;function toast(t,icon=I.check){const el=$("#toast");el.innerHTML=icon+`<span></span>`;el.lastChild.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2400)}
+const OUTC={offer:"b-offer",wl_conv:"b-wlc",wl_not:"b-wln",no:"b-no",pending:"b-pending"};
+const OUTS={offer:"Offer",wl_conv:"Waitlist → offer",wl_not:"Waitlist → no offer",no:"Not selected",pending:"In process"};
+function lastActivity(cid){const ts=[...S.data.people.filter(p=>p.companyId===cid).map(p=>p.createdAt),...S.data.questions.filter(q=>q.companyId===cid).flatMap(q=>[q.createdAt,q.answeredAt]),...S.data.entries.filter(e=>e.companyId===cid).map(e=>e.createdAt)].filter(Boolean).sort();return ts[ts.length-1]}
+
+/* ---------- frame ---------- */
+const mq=matchMedia("(hover: hover) and (pointer: fine) and (min-width: 760px) and (min-height: 600px)");
+function fit(){const fr=mq.matches;document.documentElement.classList.toggle("framed",fr);if(fr){const s=Math.min(1,(innerHeight-70)/868);document.documentElement.style.setProperty("--fit",s.toFixed(3))}}
+mq.addEventListener?.("change",fit);addEventListener("resize",fit);fit();
+$("#tour").addEventListener("click",()=>{dismissOnb(true);go("c-groww")});
+$("#sheetX").innerHTML=I.x;
+
+/* ---------- navigation ---------- */
+const UI={q:"",role:"All",tab:"people"};
+let lastRoute=null,navDir="fade";
+const TABS=[["home","Home","home"],["asked","My questions","ask"],["you","You","you"]];
+function go(h){location.hash=h}
+function routeKey(){return location.hash.slice(1)||"home"}
+function onRoute(){
+ if(routeKey()==="welcome"){LS.set("rounds.seen",false);try{history.replaceState(null,"","#home")}catch{location.hash="home"}onboarding();}
+ const h=routeKey();if(sheetOpen)closeSheet(true);
+ if(h!==lastRoute){
+  const was=lastRoute||"";
+  navDir=h.startsWith("c-")&&!was.startsWith("c-")?"push":was.startsWith("c-")&&!h.startsWith("c-")?"pop":"fade";
+  if(h.startsWith("c-")&&!was.startsWith("c-")){UI.role="All";UI.tab="people"}
+  if(was&&h.startsWith("c-")&&was.startsWith("c-")){UI.role="All";UI.tab="people"}
+  lastRoute=h;render(true);$("#scr").scrollTop=0;
+ }else render();
+}
+addEventListener("hashchange",onRoute);
+$("#scr").addEventListener("scroll",e=>e.currentTarget.classList.toggle("scrolled",e.currentTarget.scrollTop>(routeKey().startsWith("c-")?70:8)),{passive:true});
+
+function tabbar(h){
+ const active=h.startsWith("c-")?"home":h;
+ const answeredForMe=S.data.questions.filter(q=>q.askerId===S.me&&q.answer&&!seenAns().includes(q.id)).length;
+ $("#tabbar").innerHTML=TABS.map(([k,l,ic])=>`<a class="tab" href="#${k}" aria-current="${active===k?"page":"false"}"><span class="ico">${active===k?I[ic+"F"]:I[ic]}</span>${l}${k==="asked"&&answeredForMe?`<span class="dot">${answeredForMe}</span>`:""}</a>`).join("");
+}
+const seenAns=()=>LS.get("rounds.seenAns",[]);
+
+function modePill(){return `<button class="pill" type="button" data-about><i></i>Demo</button>`}
+
+function render(nav){
+ if(S.mode==="loading"){$("#topbar").innerHTML=`<div class="tb">${wordmark()}</div>`;$("#view").innerHTML=`<div class="list" style="margin-top:12px">${'<div class="skel"></div>'.repeat(5)}</div>`;tabbar("home");return}
+ const h=routeKey();tabbar(h);
+ const v=$("#view");const st=$("#scr").scrollTop;
+ if(h==="you")renderYou(v);else if(h==="asked")renderAsked(v);
+ else if(h.startsWith("c-")&&company(h.slice(2)))renderCompany(v,company(h.slice(2)));
+ else renderHome(v);
+ bindCommon(v);
+ if(nav){v.classList.remove("enter-fade","enter-push","enter-pop");void v.offsetWidth;v.classList.add("enter-"+navDir)}else $("#scr").scrollTop=st;
+}
+function bindCommon(root){
+ document.querySelectorAll("[data-about]").forEach(b=>b.onclick=about);
+ root.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>askSheet(S.data.people.find(p=>p.id===b.dataset.ask)));
+ root.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>answerSheet(S.data.questions.find(q=>q.id===b.dataset.answer)));
+ root.querySelectorAll("[data-person]").forEach(b=>b.onclick=()=>personSheet(S.data.people.find(p=>p.id===b.dataset.person)));
+ root.querySelectorAll("[data-report]").forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.report.split(":");reportSheet(k,id)});
+ root.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{const e=S.data.entries.find(x=>x.id===b.dataset.confirm);if(!e||canConfirm(e)!=="yes")return;b.disabled=true;try{await patch("entries",e.id,{confirms:[...(e.confirms||[]),S.me]});toast("Thanks. Marked as matching your experience.")}catch(err){b.disabled=false;fail(err)}});
+}
+
+/* ---------- home ---------- */
+function companyCard(c){
+ const ps=peopleOf(c.id),offers=ps.filter(p=>p.outcome==="offer"||p.outcome==="wl_conv").length,la=lastActivity(c.id),rq=requestsOf(c.id).length;
+ return `<li><a class="card ccard" href="#c-${esc(c.id)}">${lm(c.name,"s44")}<span class="n">${esc(c.name)}</span><span class="side">${ps.length?`<span class="cnt">${ps.length}</span><br><span class="cl">${ps.length===1?"person":"people"}</span>`:`<span class="cl">No one yet</span>`}</span><span class="r">${esc((c.roles||[]).join(" · "))}</span>
+ <span class="act">${ps.length?`<b>${offers} ${offers===1?"offer":"offers"}</b> · ${entriesOf(c.id).length} ${entriesOf(c.id).length===1?"note":"notes"}${la?` · active ${esc(ago(la))}`:""}`:`${rq} ${rq===1?"request":"requests"} for info · be the first to list`}</span></a></li>`;
+}
+function emptyRow(c){const n=requestsOf(c.id).length;return `<a class="erow" href="#c-${esc(c.id)}">${lm(c.name,"s36")}<span class="n">${esc(c.name)}<small>${esc((c.roles||[]).join(" · "))}</small></span>${n?`<span class="rc">${n} ${n===1?"request":"requests"}</span>`:""}<span style="color:var(--ink3)">${I.chev}</span></a>`}
+function homeList(){
+ const q=UI.q.trim().toLowerCase();
+ const cs=S.data.companies.filter(c=>!q||c.name.toLowerCase().includes(q)||(c.roles||[]).some(r=>r.toLowerCase().includes(q)));
+ if(!cs.length)return `<div class="card empty">${ill()}<h3>No “${esc(UI.q)}” on Rounds yet</h3><p>Add it, so people who sat for it can list themselves.</p><button class="btn pri" id="addCo" type="button">${I.plus}Add ${esc(UI.q)}</button></div>`;
+ const on=cs.filter(c=>peopleOf(c.id).length).sort((a,b)=>peopleOf(b.id).length-peopleOf(a.id).length||a.name.localeCompare(b.name));
+ const off=cs.filter(c=>!peopleOf(c.id).length).sort((a,b)=>requestsOf(b.id).length-requestsOf(a.id).length||a.name.localeCompare(b.name));
+ return `${on.length?`<div class="sec"><h2>On Rounds</h2><span>${on.length} with people listed</span></div><ul class="list">${on.map(companyCard).join("")}</ul>`:""}
+ ${off.length?`<div class="sec"><h2>No one listed yet</h2><span>${off.length} ${off.length===1?"company":"companies"}</span></div><div class="card rows" style="padding:2px 0">${off.map(emptyRow).join("")}</div>`:""}`;
+}
+function renderHome(v){
+ $("#topbar").innerHTML=`<div class="tb">${wordmark()}<span style="flex:1"></span>${modePill()}<a href="#you" class="av s34 ${myName()?"me":""}" style="text-decoration:none" aria-label="You">${esc(myName()?initials(myName()):"")||I.you.replace(/24/g,"18")}</a></div>`;
+ const reqd=S.data.companies.filter(c=>!peopleOf(c.id).length&&requestsOf(c.id).length).sort((a,b)=>requestsOf(b.id).length-requestsOf(a.id).length).slice(0,5);
+ v.innerHTML=`<h1>Who sat for it?</h1><p class="lead">See who on campus went through a company's process, and ask them.</p>
+ <div class="search">${I.search}<input id="q" type="search" enterkeyhint="search" placeholder="Search a company or role" value="${esc(UI.q)}" aria-label="Search companies" autocomplete="off"></div>
+ ${reqd.length&&!UI.q?`<div class="sec"><h2>Most requested</h2><span>No one listed yet</span></div><div class="req">${reqd.map(c=>{const n=requestsOf(c.id).length;return `<a class="card rq" href="#c-${esc(c.id)}">${lm(c.name,"s36")}<span class="n">${esc(c.name)}</span><span class="m"><b>${n} ${n===1?"person wants":"people want"}</b> to hear from someone who sat for it</span></a>`}).join("")}</div>`:""}
+ <div id="clist">${homeList()}</div>
+ <button class="btn block" id="addCo2" type="button" style="margin-top:14px">${I.plus}Add a company</button>
+ <p class="foot">Placement season · one campus. Names are self-listed, not verified.</p>`;
+ const qi=$("#q");qi.oninput=()=>{UI.q=qi.value;$("#clist").innerHTML=homeList();$("#addCo")?.addEventListener("click",()=>addCompany(UI.q))};
+ $("#addCo")?.addEventListener("click",()=>addCompany(UI.q));
+ $("#addCo2").onclick=()=>addCompany("");
+}
+
+/* ---------- company ---------- */
+const whenSat=p=>p.roundMonth?monthName(p.roundMonth):String(p.year);
+const personKey=p=>p.ownerId&&p.ownerId!=="sample"?"o:"+p.ownerId:"n:"+String(p.name).toLowerCase();
+const ROUND_STAGE=r=>r==="OA"?1:r==="Assignment"?2:/^Interview|^HR/.test(r)?3:0;
+function canConfirm(e){
+ if(e.ownerId===S.me)return "author";
+ if((e.confirms||[]).includes(S.me))return "done";
+ const need=ROUND_STAGE(e.round);
+ return S.data.people.some(p=>p.ownerId===S.me&&p.companyId===e.companyId&&p.furthest>=need)?"yes":"no";
+}
+function personCard(p){
+ const mine=p.ownerId===S.me,o=p.outcome||"pending";
+ return `<li class="card pcard"><button class="ph tapline" type="button" data-person="${esc(p.id)}" aria-label="See ${esc(p.name)}'s profile"><span class="av s40 ${mine?"me":""}">${esc(initials(p.name))}</span><span class="pt"><span class="n">${esc(p.name)}${p.sample?'<span class="tag">Sample</span>':""}${mine?'<span class="tag you">You</span>':""}</span><span class="m">${esc(p.role)} · Sat in ${esc(whenSat(p))}</span></span><span class="badge ${OUTC[o]}">${esc(OUTS[o])}</span></button>
+ <div class="strip" role="img" aria-label="Reached ${esc(STAGES[p.furthest]||"")}">${STAGES.map((s,i)=>`<i class="${i<=p.furthest?"on":""}${i===p.furthest&&(o==="offer"||o==="wl_conv")?" last":""}"></i>`).join("")}</div>
+ <div class="sl" aria-hidden="true">${STAGES.map((s,i)=>`<span class="${i===p.furthest?"on":""}">${s}</span>`).join("")}</div>
+ <div class="pf"><span class="h">${p.handle?I.link+`<span>${linkify(p.handle)}</span>`:`<span>No contact shared · ask here</span>`}</span>${mine?"":`<button class="btn sm ghost" type="button" data-ask="${esc(p.id)}">Ask ${esc(p.name.split(" ")[0])}</button>`}</div></li>`;
+}
+function noteCard(e){
+ const stale=(monthsAgo(e.roundDate)??0)>=12,n=(e.confirms||[]).length,cc=canConfirm(e);
+ const rows=FIELDS.filter(([k])=>e[k]).map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(e[k])}</dd></div>`).join("");
+ return `<li class="card ncard ${n?"":"weak"}"><div class="nh"><b>${esc(e.round)} · ${esc(e.role||"Any role")}</b>${stale?'<span class="tag old">May be outdated</span>':""}</div>
+ <div class="nmeta">${I.clock}${e.roundDate?esc(monthName(e.roundDate))+" · ":""}${esc(ageTxt(e.roundDate))} · ${e.fromPaste?"from a pasted message, reviewed by ":"by "}${esc(e.author||"someone")}${e.sample?'<span class="tag">Sample</span>':""}</div>
+ ${rows?`<dl class="kv">${rows}</dl>`:""}
+ <div class="conf">${n?`<span class="cf ok">${I.check}Confirmed by ${n} who sat this round</span>`:`<span class="cf">Not confirmed yet</span>`}
+ <span class="cacts">${cc==="yes"?`<button class="btn sm ghost" type="button" data-confirm="${esc(e.id)}">Matches my experience</button>`:cc==="done"?`<span class="cf mine">${I.check}You confirmed</span>`:""}<button class="iconbtn sm" type="button" data-report="entry:${esc(e.id)}" aria-label="Report this note">${I.flag}</button></span></div>
+ ${cc==="no"&&!n?`<p class="hint">Sat this round? List yourself on this company to confirm notes.</p>`:""}</li>`;
+}
+function qaCard(q,showCo){
+ const to=S.data.people.find(p=>p.id===q.toId);
+ const canAnswer=!q.answer&&to&&(to.ownerId===S.me||(S.mode==="demo"&&to.sample));
+ return `<li class="card qcard">${showCo?`<div class="qto">${lm(company(q.companyId)?.name,"s26")}${esc(company(q.companyId)?.name||"")}</div>`:`<div class="qto"><span class="av s34" style="width:26px;height:26px;font-size:10px">${esc(initials(q.toName))}</span><span style="flex:1">To ${esc(q.toName)} · from ${esc(q.askerId===S.me?"you":q.asker||"someone")} · ${esc(ago(q.createdAt))}</span><button class="iconbtn sm" type="button" data-report="question:${esc(q.id)}" aria-label="Report this question">${I.flag}</button></div>`}
+ <div class="q">${esc(q.text)}</div>
+ ${q.answer?`<div class="ans"><div class="who">${esc(q.toName)} · ${esc(ago(q.answeredAt))}</div>${esc(q.answer)}</div>`:`<div class="wait"><span class="st wait">${I.clock}Waiting for ${esc(q.toName.split(" ")[0])}</span>${canAnswer?`<button class="btn sm" type="button" data-answer="${esc(q.id)}">${to.ownerId===S.me?"Answer":"Answer as "+esc(to.name.split(" ")[0])+" (demo)"}</button>`:""}</div>`}</li>`;
+}
+function companyPanel(c){
+ const all=peopleOf(c.id),f=x=>UI.role==="All"||x.role===UI.role;
+ const ps=all.filter(f).sort((a,b)=>(b.roundMonth||String(b.year)).localeCompare(a.roundMonth||String(a.year))||b.furthest-a.furthest),es=entriesOf(c.id).filter(f),qs=questionsOf(c.id);
+ if(UI.tab==="people")return ps.length?`<ul class="list">${ps.map(personCard).join("")}</ul>`:`<div class="card empty">${ill(100)}<h3>No one listed for ${esc(UI.role)} yet</h3><p>Try All roles, or list yourself if you sat for it.</p></div>`;
+ if(UI.tab==="notes")return es.length?`<ul class="list">${es.map(noteCard).join("")}</ul>`:`<div class="card empty">${ill(100)}<h3>No round notes yet</h3><p>Format, topics, what they cared about. A minute to write, or paste a WhatsApp message.</p><button class="btn pri" type="button" data-notes>${I.pen}Add round notes</button></div>`;
+ return qs.length?`<ul class="list">${qs.map(q=>qaCard(q)).join("")}</ul>`:`<div class="card empty">${ill(100)}<h3>No questions yet</h3><p>Ask someone from People. Answers stay here, so the next person doesn't have to ask again.</p></div>`;
+}
+function renderCompany(v,c){
+ const all=peopleOf(c.id),roles=[...new Set([...(c.roles||[]),...all.map(p=>p.role)])],rq=requestsOf(c.id),requested=rq.some(r=>r.by===S.me);
+ const ps=all.filter(x=>UI.role==="All"||x.role===UI.role);
+ const wl=ps.filter(p=>p.outcome==="wl_conv"||p.outcome==="wl_not"),wc=wl.filter(p=>p.outcome==="wl_conv").length;
+ $("#topbar").innerHTML=`<div class="tb"><a class="iconbtn" href="#home" aria-label="Back to companies">${I.back}</a><span class="mid">${esc(c.name)}</span><span style="flex:1"></span>${modePill()}</div>`;
+ const counts={people:ps.length,notes:entriesOf(c.id).filter(x=>UI.role==="All"||x.role===UI.role).length,qa:questionsOf(c.id).length};
+ const ti=["people","notes","qa"].indexOf(UI.tab);
+ v.innerHTML=`<div class="chead">${lm(c.name,"s56")}<div><h1>${esc(c.name)}</h1><div class="r">${esc(roles.join(" · ")||"Roles not added yet")}</div></div></div>
+ ${!all.length?`<div class="card empty">${ill()}<h3>Nobody has listed themselves for ${esc(c.name)} yet</h3><p>Request it so people who sat for it see there's demand, or list yourself if you went through it.</p>
+  <div class="acts"><button class="btn pri" id="reqBtn" type="button" ${requested?"disabled":""}>${requested?I.check+"Requested":"Request info on "+esc(c.name)}</button><button class="btn" type="button" data-list>I sat for this</button></div>
+  ${rq.length?`<p class="reqn"><b>${rq.length} ${rq.length===1?"person wants":"people want"}</b> info on ${esc(c.name)}</p>`:""}</div>`:`
+ <div class="chips" role="group" aria-label="Filter by role">${["All",...roles].map(r=>`<button class="chip" type="button" aria-pressed="${UI.role===r}" data-role="${esc(r)}">${r==="All"?"All roles":esc(r)}</button>`).join("")}</div>
+ <div class="card stats"><div><b>${ps.length}</b><span>listed</span></div><div><b>${ps.filter(p=>p.furthest>=3).length}</b><span>reached interview</span></div><div><b>${ps.filter(p=>p.outcome==="offer"||p.outcome==="wl_conv").length}</b><span>got an offer</span></div></div>
+ ${wl.length?`<p class="note-l">${I.info}<span>Waitlist: <b>${wc} of ${wl.length}</b> listed ${wl.length===1?"person":"people"} converted. Counts are from people on Rounds only, not the whole batch.</span></p>`:`<p class="note-l">${I.info}<span>Counts are from people on Rounds only, not the whole batch.</span></p>`}
+ <div class="seg" role="tablist"><span class="ind" id="ind" style="transform:translateX(${ti*100}%)"></span>${[["people","People"],["notes","Notes"],["qa","Q&amp;A"]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${UI.tab===k}" data-tab="${k}">${l} <span>${counts[k]}</span></button>`).join("")}</div>
+ <div class="panel" id="panel">${companyPanel(c)}</div>
+ <div class="cta"><button class="btn pri" type="button" data-list>I sat for this</button><button class="btn" type="button" data-notes aria-label="Add round notes">${I.pen}Add notes</button></div>`}`;
+ v.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{UI.role=b.dataset.role;render()});
+ v.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(UI.tab===b.dataset.tab)return;UI.tab=b.dataset.tab;const i=["people","notes","qa"].indexOf(UI.tab);$("#ind").style.transform=`translateX(${i*100}%)`;v.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));const p=$("#panel");p.innerHTML=companyPanel(c);p.classList.remove("swap");void p.offsetWidth;p.classList.add("swap");bindPanel(v,c)});
+ v.querySelectorAll("[data-list]").forEach(b=>b.onclick=()=>listSheet(c));
+ bindPanel(v,c);
+ $("#reqBtn")?.addEventListener("click",async e=>{e.currentTarget.disabled=true;try{await add("requests",{companyId:c.id,by:S.me});toast("Request added. People who sat for it will see it.")}catch(err){fail(err)}});
+}
+function bindPanel(v,c){v.querySelectorAll("[data-notes]").forEach(b=>b.onclick=()=>notesSheet(c,false));bindCommon(v)}
+
+/* ---------- my questions ---------- */
+function renderAsked(v){
+ $("#topbar").innerHTML=`<div class="tb">${wordmark()}<span style="flex:1"></span>${modePill()}</div>`;
+ const mine=S.data.questions.filter(q=>q.askerId===S.me).sort((a,b)=>(!!b.answer-!!a.answer)||(b.answeredAt||b.createdAt||"").localeCompare(a.answeredAt||a.createdAt||""));
+ const ans=mine.filter(q=>q.answer).length;
+ v.innerHTML=`<h1>My questions</h1><p class="lead">${mine.length?`${ans} of ${mine.length} answered.`:"Questions you ask show up here, with their answers."}</p>
+ ${mine.length?`<ul class="list">${mine.map(q=>qaCard(q,true).replace('<div class="q">',`<div class="qto" style="margin-top:-4px">To ${esc(q.toName)} · ${esc(ago(q.createdAt))}</div><div class="q">`)).join("")}</ul>`:`<div class="card empty">${ill()}<h3>You haven't asked anything yet</h3><p>Open a company, pick someone who sat for it and ask them. Try Kavya at Groww.</p><a class="btn pri" href="#c-groww">Open Groww</a></div>`}`;
+ if(mine.some(q=>q.answer))LS.set("rounds.seenAns",[...new Set([...seenAns(),...mine.filter(q=>q.answer).map(q=>q.id)])]);
+ tabbar("asked");
+}
+
+/* ---------- you ---------- */
+function renderYou(v){
+ $("#topbar").innerHTML=`<div class="tb">${wordmark()}<span style="flex:1"></span>${modePill()}</div>`;
+ const mine=S.data.people.filter(p=>p.ownerId===S.me),ids=new Set(mine.map(p=>p.id));
+ const inbox=S.data.questions.filter(q=>ids.has(q.toId)).sort((a,b)=>(!!a.answer-!!b.answer)||(b.createdAt||"").localeCompare(a.createdAt||""));
+ const open=inbox.filter(q=>!q.answer).length,nm=myName();
+ v.innerHTML=`<h1>You</h1>
+ <div class="card prof"><span class="av s64 ${nm?"me":""}">${nm?esc(initials(nm)):I.you}</span><div style="flex:1"><div class="n">${nm?esc(nm):"Add your name"}</div><div class="m">${mine.length?`Sat for ${mine.length} ${mine.length===1?"company":"companies"}`:"Sitting for placements"}</div></div><button class="btn sm" type="button" id="editName">${nm?"Edit":"Add"}</button></div>
+ <div class="sec"><h2>Questions for you</h2><span>${open?open+" waiting":""}</span></div>
+ ${inbox.length?`<ul class="list">${inbox.map(q=>qaCard(q,true)).join("")}</ul>`:`<div class="card empty" style="padding:22px 18px">${mine.length?"<h3>No questions yet</h3><p>When juniors ask you something, it shows up here.</p>":"<h3>List yourself to get questions</h3><p>Open a company you sat for and tap “I sat for this”. It takes about 20 seconds.</p><a class=\"btn pri\" href=\"#home\">Find a company</a>"}</div>`}
+ ${mine.length?`<div class="sec"><h2>Where you've sat</h2></div><ul class="list">${mine.map(p=>`<li><a class="card ccard" href="#c-${esc(p.companyId)}">${lm(company(p.companyId)?.name,"s44")}<span class="n">${esc(company(p.companyId)?.name||"")}</span><span class="side"><span class="badge ${OUTC[p.outcome]}">${esc(OUTS[p.outcome])}</span></span><span class="r">${esc(p.role)} · reached ${esc(STAGES[p.furthest])} · ${esc(p.year)}</span></a></li>`).join("")}</ul>`:""}
+ <div class="sec"><h2>Share your rounds</h2></div>
+ <div class="card rows"><button class="row" type="button" id="wNote"><span class="ic">${I.pen}</span><span class="t">Write round notes<small>Format, topics, what they cared about</small></span><span class="chev">${I.chev}</span></button>
+ <button class="row" type="button" id="pNote"><span class="ic">${I.paste}</span><span class="t">Paste a WhatsApp message<small>We pull out the details; you check them</small></span><span class="chev">${I.chev}</span></button>
+ <button class="row" type="button" data-about><span class="ic">${I.info}</span><span class="t">How Rounds works<small>Demo mode, sample data</small></span><span class="chev">${I.chev}</span></button>
+ ${S.mode==="demo"?`<button class="row" type="button" id="reset"><span class="ic">${I.reset}</span><span class="t">Reset demo data<small>Back to the sample people and notes</small></span><span class="chev">${I.chev}</span></button>`:""}</div>
+ <p class="foot">Rounds · placement season prototype</p>`;
+ $("#editName").onclick=nameSheet;$("#wNote").onclick=()=>notesSheet(null,false);$("#pNote").onclick=()=>notesSheet(null,true);
+ $("#reset")?.addEventListener("click",resetDemo);
+}
+
+/* ---------- onboarding ---------- */
+function dismissOnb(instant){LS.set("rounds.seen",true);const o=$("#onb");if(!o)return;if(instant){o.remove();return}o.classList.add("out");setTimeout(()=>o.remove(),330)}
+function onboarding(){
+ if(LS.get("rounds.seen",false)||$("#onb"))return;
+ const ex=SAMPLE.people[0];
+ const d=document.createElement("div");d.className="onb";d.id="onb";
+ d.innerHTML=`<div class="top">${wordmark(34,28)}<h1>Find someone who already sat for it.</h1><p class="lead">See who on campus went through a company's process, how far they got, and ask them directly.</p>
+ <div class="ex"><div class="exl"><span>For example, at Groww</span><span class="tag">Sample</span></div><div class="card pcard" style="pointer-events:none">${personCard(ex).replace(/^<li class="card pcard">|<\/li>$/g,"")}</div></div></div>
+ <div class="bot"><button class="btn pri block" type="button" id="start">Get started</button><p class="fine">Demo mode · sample people with made-up names</p></div>`;
+ $("#app").appendChild(d);$("#start").onclick=()=>dismissOnb(false);
+}
+
+/* ---------- sheet (inside the phone, drag to dismiss) ---------- */
+const sheet=$("#sheet"),scrim=$("#scrim");let sheetOpen=false,lastFocus=null;
+function openSheet(title,html,bind){
+ $("#sheetTitle").textContent=title;$("#sheetBody").innerHTML=html;bind?.($("#sheetBody"));
+ lastFocus=document.activeElement;sheet.hidden=false;sheet.style.transform="";
+ requestAnimationFrame(()=>{sheet.classList.add("on");scrim.classList.add("on")});sheetOpen=true;$("#sheetBody").scrollTop=0;
+ setTimeout(()=>{const f=sheet.querySelector("textarea,input:not([type=hidden]),select,button.btn");if(f&&matchMedia("(pointer:fine)").matches)f.focus({preventScroll:true});else $("#sheetX").focus({preventScroll:true})},60);
+}
+function closeSheet(instant){
+ if(!sheetOpen)return;sheetOpen=false;sheet.classList.remove("on","drag");sheet.style.transform="";scrim.classList.remove("on");
+ const done=()=>{if(!sheetOpen)sheet.hidden=true};instant?done():setTimeout(done,390);lastFocus?.focus?.({preventScroll:true});
+}
+$("#sheetX").onclick=()=>closeSheet();scrim.onclick=()=>closeSheet();
+addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen)closeSheet()});
+{let y0=0,t0=0,dy=0,drag=false;
+ const down=e=>{if(e.target.closest("button"))return;drag=true;y0=e.clientY;t0=performance.now();dy=0;sheet.classList.add("drag");e.currentTarget.setPointerCapture(e.pointerId)};
+ const move=e=>{if(!drag)return;dy=e.clientY-y0;const d=dy<0?dy*0.2:dy;sheet.style.transform=`translateY(${d}px)`};
+ const up=()=>{if(!drag)return;drag=false;sheet.classList.remove("drag");const v=Math.abs(dy)/(performance.now()-t0);if(dy>110||(dy>10&&v>0.11))closeSheet();else sheet.style.transform=""};
+ for(const el of [$("#grab"),$("#shd")]){el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)}}
+
+function fail(err){console.error(err);toast(err?.code==="invalid_argument"?"This account can't post to the shared board.":"Couldn't save. Try again.",I.info)}
+const field=(id,label,val="",attrs="",hint="")=>`<div class="f"><label for="${id}">${label}${hint?` <span class="hint">${hint}</span>`:""}</label><input id="${id}" value="${esc(val)}" ${attrs}></div>`;
+const area=(id,label,val="",hint="")=>`<div class="f" id="w-${id}"><label for="${id}">${label}${hint?` <span class="hint">${hint}</span>`:""}</label><textarea id="${id}">${esc(val)}</textarea><div class="src" id="s-${id}"></div></div>`;
+const foot=(lbl)=>`<div class="sfoot"><button class="btn" type="button" id="cn">Cancel</button><button class="btn pri" type="button" id="sv">${lbl}</button></div>`;
+
+function about(){openSheet("How Rounds works",`<p class="sub">Find the people on campus who actually sat for a company's process, see how far they got, and ask them.</p>
+ <div class="msg info" style="margin-top:14px"><b>Demo mode.</b> You're seeing sample people and notes with made-up names, each marked Sample. Anything you add stays in this browser only. Reset it from the You tab.</div>
+ <div class="msg"><b>Paste a message.</b> AI turns a messy WhatsApp message into a round note you check before posting. It only fills a field when the message says it, and drops names and phone numbers. It needs you to be signed in to Claude; otherwise, write the note yourself.</div>
+ <div class="msg"><b>Trust.</b> Notes get stronger when people who sat the same round tap “Matches my experience”. Anything reported three times is hidden. Names are self-listed; there's no college login in this version.</div>
+ <div class="sfoot" style="grid-template-columns:1fr"><button class="btn pri" type="button" id="ok">Got it</button></div>`,b=>b.querySelector("#ok").onclick=()=>closeSheet())}
+
+function needName(b){const w=b.querySelector("#who");const n=w?.value.trim();if(!n){w.focus();w.setAttribute("aria-invalid","true");toast("Add your name first",I.info);return null}LS.set("rounds.name",n);return n}
+function nameSheet(){openSheet("Your name",`<p class="sub">Shown on what you post. Use your real name so people trust your answers.</p>${field("who","Name",myName(),'autocomplete="name" enterkeyhint="done"')}${foot("Save")}`,b=>{b.querySelector("#cn").onclick=()=>closeSheet();b.querySelector("#sv").onclick=()=>{if(needName(b)){closeSheet();render();toast("Name saved")}}})}
+
+function listSheet(c){
+ openSheet(`I sat for ${c.name}`,`<p class="sub">Only if you went through ${esc(c.name)}'s process yourself. People will see your name, role, how far you got and when. No write-up needed.</p>
+ ${field("who","Your name",myName(),'autocomplete="name"',"· real name")}
+ <div class="two"><div class="f"><label for="role">Role</label><input id="role" list="rl" value="${esc(UI.role!=="All"?UI.role:(c.roles||[])[0]||"")}"><datalist id="rl">${(c.roles||[]).map(r=>`<option value="${esc(r)}">`).join("")}</datalist></div>
+ <div class="f"><label for="rm">Month of the round</label><input id="rm" type="month" max="${new Date().toISOString().slice(0,7)}" min="2022-01"></div></div>
+ <div class="f"><span class="lab" id="lf">Furthest round you reached</span><div class="opt" role="group" aria-labelledby="lf">${STAGES.map((s,i)=>`<button type="button" data-st="${i}" aria-pressed="${i===3}">${s}</button>`).join("")}</div></div>
+ <div class="f"><label for="out">Outcome</label><select id="out"></select></div>
+ ${field("hd","Contact for direct questions","",'placeholder="LinkedIn, email or WhatsApp"',"· optional")}
+ <label class="chk"><input type="checkbox" id="me1"><span>I went through this process myself</span></label>
+ ${foot("List me")}`,b=>{
+  let st=3;const outSel=b.querySelector("#out");
+  const fillOut=()=>{const opts=st===3?["offer","wl_conv","wl_not","no","pending"]:["no","pending"];outSel.innerHTML=opts.map(o=>`<option value="${o}">${OUT[o]}</option>`).join("")};fillOut();
+  b.querySelectorAll("[data-st]").forEach(x=>x.onclick=()=>{st=+x.dataset.st;b.querySelectorAll("[data-st]").forEach(y=>y.setAttribute("aria-pressed",y===x));fillOut()});
+  b.querySelector("#cn").onclick=()=>closeSheet();
+  b.querySelector("#sv").onclick=async e=>{const n=needName(b);if(!n)return;const role=b.querySelector("#role").value.trim();if(!role){toast("Add the role",I.info);return}
+   const rm=b.querySelector("#rm").value;if(!/^\d{4}-\d{2}$/.test(rm)){b.querySelector("#rm").setAttribute("aria-invalid","true");b.querySelector("#rm").focus();toast("Add the month of the round",I.info);return}
+   if(!b.querySelector("#me1").checked){toast("Confirm you went through it yourself",I.info);return}
+   const btn=e.currentTarget;btn.disabled=true;
+   try{if(!(c.roles||[]).includes(role)){if(S.mode==="live")await S.db.collection("companies").doc(c.id).update({roles:[...(c.roles||[]),role]});else c.roles=[...(c.roles||[]),role]}
+    await add("people",{companyId:c.id,name:n,role,year:+rm.slice(0,4),roundMonth:rm,furthest:st,outcome:outSel.value,handle:b.querySelector("#hd").value.trim().slice(0,120),ownerId:S.me});
+    closeSheet();UI.tab="people";render();toast("You're listed on "+c.name)}catch(err){btn.disabled=false;fail(err)}}})
+}
+function askSheet(p){
+ const c=company(p.companyId);
+ openSheet(`Ask ${p.name.split(" ")[0]}`,`<div class="ph" style="grid-template-columns:auto 1fr;margin:4px 0 6px"><span class="av s40">${esc(initials(p.name))}</span><div><div class="n" style="font-weight:700">${esc(p.name)}${p.sample?' <span class="tag">Sample</span>':""}</div><div class="m" style="font-size:13px;color:var(--ink3)">${esc(c.name)} · ${esc(p.role)} · reached ${esc(STAGES[p.furthest])}</div></div></div>
+ <p class="sub">Your question and the answer show on the ${esc(c.name)} page, so the next person with the same question sees it too.</p>
+ ${p.handle?`<div class="msg">${esc(p.name.split(" ")[0])} also shared a contact: ${linkify(p.handle)}</div>`:""}
+ <div class="f"><label for="qt">Your question</label><textarea id="qt" maxlength="400" placeholder="e.g. Was the interview more about your resume or a fresh case?"></textarea></div>
+ ${field("who","Your name",myName(),'autocomplete="name"')}
+ ${foot("Post question")}`,b=>{
+  b.querySelector("#cn").onclick=()=>closeSheet();
+  b.querySelector("#sv").onclick=async e=>{const t=b.querySelector("#qt").value.trim();if(t.length<5){toast("Write a question first",I.info);b.querySelector("#qt").focus();return}const n=needName(b);if(!n)return;
+   const btn=e.currentTarget;btn.disabled=true;try{await add("questions",{companyId:c.id,toId:p.id,toName:p.name,text:t.slice(0,400),asker:n,askerId:S.me,answer:"",answeredAt:""});closeSheet();UI.tab="qa";render();toast("Posted. Track it in My questions.")}catch(err){btn.disabled=false;fail(err)}}})
+}
+function personSheet(p){
+ if(!p)return;const key=personKey(p),mine=p.ownerId===S.me;
+ const ls=S.data.people.filter(x=>personKey(x)===key&&!hidden("person",x.id));const ids=new Set(ls.map(x=>x.id));
+ const ans=S.data.questions.filter(q=>ids.has(q.toId)&&q.answer&&!hidden("question",q.id));
+ openSheet(p.name,`<div class="ph" style="grid-template-columns:auto 1fr;margin:2px 0 4px"><span class="av s64 ${mine?"me":""}">${esc(initials(p.name))}</span><div><div class="n" style="font-weight:700;font-size:17px">${esc(p.name)}${p.sample?' <span class="tag">Sample</span>':""}</div><div class="m" style="font-size:13px;color:var(--ink3)">Sat for ${ls.length} ${ls.length===1?"company":"companies"} · ${ans.length} ${ans.length===1?"answer":"answers"}</div></div></div>
+ <div class="sec" style="margin-top:16px"><h2>Listings</h2></div><div class="card rows" style="padding:2px 0">${ls.map(x=>`<a class="erow" href="#c-${esc(x.companyId)}">${lm(company(x.companyId)?.name,"s36")}<span class="n">${esc(company(x.companyId)?.name||"")}<small>${esc(x.role)} · reached ${esc(STAGES[x.furthest])} · ${esc(whenSat(x))}</small></span><span class="badge ${OUTC[x.outcome]}">${esc(OUTS[x.outcome])}</span></a>`).join("")}</div>
+ <div class="sec"><h2>Answers</h2></div>${ans.length?`<div class="list">${ans.map(q=>`<div class="card qcard" style="padding:14px"><div class="qto">${lm(company(q.companyId)?.name,"s26")}${esc(company(q.companyId)?.name||"")}</div><div class="q" style="font-size:14.5px">${esc(q.text)}</div><div class="ans">${esc(q.answer)}</div></div>`).join("")}</div>`:`<p class="sub">No answers yet.</p>`}
+ <div class="sfoot">${mine?"":`<button class="btn" type="button" id="rp">${I.flag}Report</button><button class="btn pri" type="button" id="ak">Ask ${esc(p.name.split(" ")[0])}</button>`}</div>`,b=>{
+  b.querySelector("#ak")?.addEventListener("click",()=>{closeSheet(true);askSheet(p)});
+  b.querySelector("#rp")?.addEventListener("click",()=>{closeSheet(true);reportSheet("person",p.id)});
+  b.querySelectorAll("a.erow").forEach(a=>a.addEventListener("click",()=>closeSheet(true)));});
+}
+function reportSheet(kind,id){
+ const label={entry:"this note",person:"this person",question:"this question"}[kind]||"this";
+ if(reportsFor(kind,id).some(r=>r.by===S.me)){toast("You've already reported "+label,I.info);return}
+ const reasons=["Looks made up or wrong","Not about this company","Rude or spam"];
+ openSheet("Report "+label,`<p class="sub">Reports are anonymous. After ${REPORT_LIMIT} reports, it's hidden from everyone.</p>
+ <div class="rlist" role="radiogroup">${reasons.map((r,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-r="${i}">${r}</button>`).join("")}</div>${foot("Report")}`,b=>{
+  let r=0;b.querySelectorAll("[data-r]").forEach(x=>x.onclick=()=>{r=+x.dataset.r;b.querySelectorAll("[data-r]").forEach(y=>y.setAttribute("aria-checked",y===x))});
+  b.querySelector("#cn").onclick=()=>closeSheet();
+  b.querySelector("#sv").onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;try{await add("reports",{kind,targetId:id,reason:reasons[r],by:S.me});closeSheet();render();toast(hidden(kind,id)?"Reported. It's now hidden.":"Reported. Thanks for keeping Rounds useful.")}catch(err){btn.disabled=false;fail(err)}}});
+}
+function answerSheet(q){
+ openSheet("Answer",`<div class="q" style="margin:4px 0 2px">${esc(q.text)}</div><p class="sub" style="font-size:13px;color:var(--ink3)">from ${esc(q.asker)}</p>
+ <div class="f"><label for="at">Your answer</label><textarea id="at" maxlength="800"></textarea></div>${foot("Post answer")}`,b=>{
+  b.querySelector("#cn").onclick=()=>closeSheet();
+  b.querySelector("#sv").onclick=async e=>{const t=b.querySelector("#at").value.trim();if(!t){toast("Write an answer first",I.info);return}
+   const btn=e.currentTarget;btn.disabled=true;try{await patch("questions",q.id,{answer:t.slice(0,800),answeredAt:new Date().toISOString()});closeSheet();render();toast("Answer posted")}catch(err){btn.disabled=false;fail(err)}}})
+}
+function addCompany(name){
+ openSheet("Add a company",`${field("cn2","Company name",name)}${field("cr","Roles","",'placeholder="e.g. APM, SDE"',"· comma separated")}${foot("Add company")}`,b=>{
+  b.querySelector("#cn").onclick=()=>closeSheet();
+  b.querySelector("#sv").onclick=async e=>{const n=b.querySelector("#cn2").value.trim();if(!n){toast("Add a name",I.info);return}
+   const ex=S.data.companies.find(c=>c.name.toLowerCase()===n.toLowerCase()||c.id===slug(n));if(ex){closeSheet(true);go("c-"+ex.id);toast(ex.name+" is already here",I.info);return}
+   const roles=b.querySelector("#cr").value.split(",").map(s=>s.trim()).filter(Boolean).slice(0,8);
+   const btn=e.currentTarget;btn.disabled=true;
+   try{const id=slug(n);if(S.mode==="live")await S.db.collection("companies").doc(id).set({name:n.slice(0,60),roles,createdAt:new Date().toISOString()});else{const local=LS.get("rounds.local",{});const o={id,name:n.slice(0,60),roles};(local.companies=local.companies||[]).push(o);LS.set("rounds.local",local);S.data.companies.push(o)}
+    closeSheet(true);UI.q="";go("c-"+id);toast(n+" added")}catch(err){btn.disabled=false;fail(err)}}})
+}
+
+/* ---------- round notes + AI paste ---------- */
+function notesSheet(c,paste){
+ const cs=[...S.data.companies].sort((a,b)=>a.name.localeCompare(b.name));
+ openSheet("Add round notes",`<div class="mseg" role="group" aria-label="How to add"><button type="button" data-m="form" aria-pressed="${!paste}">${I.pen}Write it</button><button type="button" data-m="paste" aria-pressed="${paste}">${I.paste}Paste a message</button></div>
+ <div id="pastebox" ${paste?"":"hidden"}><div class="f"><label for="raw">Paste the WhatsApp message</label><textarea id="raw" style="min-height:120px" placeholder="e.g. Groww APM OA was 60 mins, aptitude + 1 product case..."></textarea></div>
+ <button class="btn dark block" type="button" id="parse">Pull out the details</button><div id="pmsg"></div></div>
+ <div id="formbox">
+ <div class="f"><label for="co">Company</label><select id="co">${cs.map(x=>`<option value="${esc(x.id)}" ${c&&x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select><div class="src" id="s-co"></div></div>
+ <div class="two"><div class="f" id="w-role"><label for="role">Role</label><input id="role" list="rl2" value="${c&&UI.role!=="All"?esc(UI.role):""}"><datalist id="rl2"></datalist><div class="src" id="s-role"></div></div>
+ <div class="f" id="w-round"><label for="round">Round</label><select id="round">${ROUNDS.map(r=>`<option>${r}</option>`).join("")}</select><div class="src" id="s-round"></div></div></div>
+ <div class="f" id="w-roundDate"><label for="roundDate">Month of round</label><input id="roundDate" type="month" max="${new Date().toISOString().slice(0,7)}"><div class="src" id="s-roundDate"></div></div>
+ ${area("format","Format","","· duration, sections")}${area("topics","Topics asked")}${area("caredAbout","What they seemed to care about")}${area("resumeTips","Resume tips")}${area("prep","Prep sources")}
+ ${field("who","Your name",myName(),'autocomplete="name"')}
+ <p class="sub" style="font-size:13px;color:var(--ink3)">Leave blank what you don't know. Each note shows its age, so people know how fresh it is.</p>
+ ${foot("Post note")}</div>`,b=>{
+  let fromPaste=false;
+  const setRoles=()=>{const co=company(b.querySelector("#co").value);b.querySelector("#rl2").innerHTML=(co?.roles||[]).map(r=>`<option value="${esc(r)}">`).join("")};setRoles();
+  b.querySelector("#co").addEventListener("change",setRoles);
+  b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{b.querySelectorAll("[data-m]").forEach(y=>y.setAttribute("aria-pressed",y===x));b.querySelector("#pastebox").hidden=x.dataset.m!=="paste"});
+  b.querySelector("#cn").onclick=()=>closeSheet();
+  b.querySelector("#parse").onclick=async e=>{const raw=b.querySelector("#raw").value.trim();const pm=b.querySelector("#pmsg");
+   if(raw.length<15){pm.innerHTML='<p class="msg err">Paste a longer message first.</p>';return}
+   const btn=e.currentTarget;btn.disabled=true;btn.innerHTML='<span class="spin" aria-hidden="true"></span> Reading the message…';pm.innerHTML="";
+   const sample=await aiReady();
+   if(!sample){btn.disabled=false;btn.textContent="Pull out the details";pm.innerHTML='<p class="msg">Pulling out details needs you to be signed in to Claude. Write the note below instead; it takes about a minute.</p>';return}
+   try{const r=await extract(sample,raw);applyExtract(b,r);fromPaste=true;
+    const filled=r.filled.length,missing=r.missing.length;
+    pm.innerHTML=`<p class="msg info">Filled ${filled} ${filled===1?"field":"fields"} from the message. ${missing?`Left ${missing} blank because the message doesn't say. `:""}${r.dropped.length?`Dropped ${r.dropped.length} I couldn't match to its words. `:""}Check everything below before posting.</p>`}
+   catch(err){console.error(err);pm.innerHTML=`<p class="msg err">${err?.code==="rate_limited"?"Too many requests just now. Wait a minute, or write the note yourself.":"Couldn't read that message. Write the note yourself, or try again."}</p>`}
+   finally{btn.disabled=false;btn.textContent="Pull out the details"}};
+  b.querySelector("#sv").onclick=async e=>{const n=needName(b);if(!n)return;
+   const o={companyId:b.querySelector("#co").value,role:b.querySelector("#role").value.trim().slice(0,60),round:b.querySelector("#round").value,roundDate:b.querySelector("#roundDate").value,author:n,ownerId:S.me,fromPaste};
+   for(const [k] of FIELDS)o[k]=b.querySelector("#"+k).value.trim().slice(0,600);
+   if(!FIELDS.some(([k])=>o[k])){toast("Fill at least one detail about the round",I.info);return}
+   const btn=e.currentTarget;btn.disabled=true;try{await add("entries",o);closeSheet(true);UI.tab="notes";if(routeKey()!=="c-"+o.companyId)go("c-"+o.companyId);else render();toast("Note posted")}catch(err){btn.disabled=false;fail(err)}};
+ });
+}
+function applyExtract(b,r){
+ const set=(k,v,state)=>{const el=b.querySelector("#"+k);const s=b.querySelector("#s-"+k);if(el&&v!=null)el.value=v;if(s){s.className="src"+(state==="miss"||state==="drop"?" miss":state==="ok"?" ok":"");s.textContent=state==="ok"?"From the message. Check it.":state==="drop"?"Not matched to the message; left blank.":state==="miss"?"Not in the message.":""}el?.closest(".f")?.classList.toggle("ai",state==="ok")};
+ const v=r.values;
+ if(v.company){const m=S.data.companies.find(c=>norm(c.name)===norm(v.company))||S.data.companies.find(c=>norm(v.company).includes(norm(c.name))||norm(c.name).includes(norm(v.company)));
+  const s=b.querySelector("#s-co");if(m){b.querySelector("#co").value=m.id;b.querySelector("#co").dispatchEvent(new Event("change"));s.className="src ok";s.textContent="From the message. Check it."}else{s.className="src miss";s.textContent=`“${v.company}” isn't on Rounds yet. Add it from Home first, or pick one.`}}
+ for(const k of ["role","round","roundDate",...FIELDS.map(f=>f[0])]){if(r.filled.includes(k))set(k,v[k],"ok");else if(r.dropped.includes(k))set(k,k==="round"?null:"","drop");else set(k,k==="round"?null:"","miss")}
+}
+let aiP=null;function aiReady(){if(!aiP)aiP=window.claude?.use?Promise.race([window.claude.use("sample"),new Promise(r=>setTimeout(()=>r(null),8000))]).catch(()=>null):Promise.resolve(null);return aiP}
+
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const PII=/(\+?\d[\d\s-]{8,}\d)|([\w.+-]+@[\w-]+\.[\w.]+)/g;
+async function extract(sample,raw){
+ const companies=S.data.companies.map(c=>c.name);
+ const prompt=`You turn a student's informal WhatsApp message about a campus placement round into a structured note.
+
+Rules:
+- Only use information that is explicitly stated in the message. Never guess, infer or add general knowledge.
+- If the message does not state something, return an empty string for that field.
+- For every field you fill, give "evidence": the exact words copied from the message that support it (a short span, verbatim).
+- Do not include any person's name, phone number or email in any field.
+- Write field values as short, plain sentences in English. Keep the student's meaning; don't embellish.
+- company: the company name as written in the message. If it clearly matches one of these known companies, use that spelling: ${companies.join(", ")}.
+- round: one of ${ROUNDS.join(", ")}, or "" if unclear.
+- roundDate: "YYYY-MM" only if a month (and year, or "this year"/"last month" relative to ${new Date().toISOString().slice(0,7)}) is stated; otherwise "".
+
+Return only JSON in this shape:
+{"company":"","role":"","round":"","roundDate":"","format":"","topics":"","caredAbout":"","resumeTips":"","prep":"","evidence":{"company":"","role":"","round":"","roundDate":"","format":"","topics":"","caredAbout":"","resumeTips":"","prep":""}}
+
+Message:
+"""
+${raw.slice(0,4000)}
+"""`;
+ let out;
+ if(typeof sample.json==="function"){out=await sample.json(prompt,{modelTier:"default"})}
+ else{const r=await sample(prompt,{modelTier:"default"});out=JSON.parse((r.text.match(/\{[\s\S]*\}/)||["{}"])[0])}
+ return verify(out||{},raw);
+}
+/* guardrail: a field survives only if its evidence is really in the message */
+function verify(out,raw){
+ const nm=norm(raw),ev=out.evidence||{};const keys=["company","role","round","roundDate",...FIELDS.map(f=>f[0])];
+ const res={values:{},filled:[],missing:[],dropped:[]};
+ for(const k of keys){let v=String(out[k]??"").trim();const e=norm(ev[k]);
+  if(!v){res.missing.push(k);continue}
+  if(!e||!nm.includes(e)){res.dropped.push(k);continue}
+  v=v.replace(PII,"").replace(/(\s*[\/,;]\s*)+$/,"").replace(/\s*([\/,;])(\s*[\/,;])+/g,"$1").replace(/\b(from|or|at|on)\s*$/i,"").replace(/\s{2,}/g," ").trim();if(!v){res.dropped.push(k);continue}
+  if(k==="round"&&!ROUNDS.includes(v)){res.dropped.push(k);continue}
+  if(k==="roundDate"&&!/^\d{4}-\d{2}$/.test(v)){res.dropped.push(k);continue}
+  res.values[k]=v;res.filled.push(k)}
+ return res;
+}
+window.__rounds={verify,norm};
+/* ---------- boot: public demo, no shared board ---------- */
+(function splash(){const sp=$("#splash");let seen=false;try{seen=sessionStorage.getItem("rounds.splash")==="1";sessionStorage.setItem("rounds.splash","1")}catch{}
+ if(seen||matchMedia("(prefers-reduced-motion: reduce)").matches){sp.remove();return}
+ sp.hidden=false;let done=false;const end=fast=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),fast?160:230)};
+ sp.addEventListener("pointerdown",()=>end(true));setTimeout(()=>end(false),880);})();
+onboarding();
+startDemo();onRoute();
+}
+</script>
+</body>
+</html>
